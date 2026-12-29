@@ -788,6 +788,10 @@
 <script>
 let parsedSections = [];
 
+// Shows text from the pairings file or the options as plain text, never as page code
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 // ── File loading ──────────────────────────────────────────────────────────
 const dropZone  = document.getElementById('dropZone');
 const fileInput = document.getElementById('fileInput');
@@ -868,8 +872,8 @@ function renderSectionList() {
     item.innerHTML = `
       <input type="checkbox" id="sec_${i}" checked>
       <label for="sec_${i}">
-        <div class="sec-name">${sec.name}</div>
-        <div class="sec-meta">${sec.round} · ${sec.pairings.length} boards${sec.byes.length ? ` · ${sec.byes.length} bye(s)` : ''}</div>
+        <div class="sec-name">${esc(sec.name)}</div>
+        <div class="sec-meta">${esc(sec.round)} · ${sec.pairings.length} boards${sec.byes.length ? ` · ${sec.byes.length} bye(s)` : ''}</div>
       </label>
       <span class="sec-badge">${sec.pairings.length}</span>
     `;
@@ -966,8 +970,8 @@ function renderResultsSheet(sec, roundLabel) {
   // Header
   page.innerHTML = `
     <div class="results-header">
-      <div class="results-title">${secShort} — Results</div>
-      <div class="results-meta">${tourneyName}<br>${roundLabel}</div>
+      <div class="results-title">${esc(secShort)} — Results</div>
+      <div class="results-meta">${esc(tourneyName)}<br>${esc(roundLabel)}</div>
     </div>
   `;
 
@@ -993,8 +997,8 @@ function renderResultsSheet(sec, roundLabel) {
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td class="rt-bd">${p.bd}</td>
-      <td class="rt-team">${p.white.team || ''}</td>
-      <td class="rt-name">${p.white.name}${p.white.score ? ` <span style="color:#aaa;font-size:7.5pt">(${p.white.score})</span>` : ''}</td>
+      <td class="rt-team">${esc(p.white.team)}</td>
+      <td class="rt-name">${esc(p.white.name)}${p.white.score ? ` <span style="color:#aaa;font-size:7.5pt">(${esc(p.white.score)})</span>` : ''}</td>
       <td class="rt-result">
         <div class="rt-result-inner">
           <span class="rt-circle"><span class="rt-circle-dot"></span>1-0</span>
@@ -1002,8 +1006,8 @@ function renderResultsSheet(sec, roundLabel) {
           <span class="rt-circle"><span class="rt-circle-dot"></span>0-1</span>
         </div>
       </td>
-      <td class="rt-name">${p.black.name ? p.black.name : '<span class="rt-bye">BYE</span>'}${p.black.score ? ` <span style="color:#aaa;font-size:7.5pt">(${p.black.score})</span>` : ''}</td>
-      <td class="rt-team">${p.black.team || ''}</td>
+      <td class="rt-name">${p.black.name ? esc(p.black.name) : '<span class="rt-bye">BYE</span>'}${p.black.score ? ` <span style="color:#aaa;font-size:7.5pt">(${esc(p.black.score)})</span>` : ''}</td>
+      <td class="rt-team">${esc(p.black.team)}</td>
     `;
     tbody.appendChild(tr);
   });
@@ -1017,8 +1021,8 @@ function renderResultsSheet(sec, roundLabel) {
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td class="rt-bd">—</td>
-        <td class="rt-team">${b.team || ''}</td>
-        <td class="rt-name" colspan="3">${b.name}${b.score ? ` <span style="color:#aaa;font-size:7.5pt">(${b.score})</span>` : ''}</td>
+        <td class="rt-team">${esc(b.team)}</td>
+        <td class="rt-name" colspan="3">${esc(b.name)}${b.score ? ` <span style="color:#aaa;font-size:7.5pt">(${esc(b.score)})</span>` : ''}</td>
         <td class="rt-team" style="color:#bbb;font-style:italic;font-size:7.5pt">BYE</td>
       `;
       tbody.appendChild(tr);
@@ -1059,8 +1063,8 @@ function renderSlip(slip) {
     <div class="slip-white">
       <div class="player-top">
         <div class="player-color-label"><span class="color-box color-box-white"></span> White</div>
-        <div class="player-name">${p.white.name || '—'}</div>
-        ${wMeta ? `<div class="player-meta">${wMeta}</div>` : ''}
+        <div class="player-name">${esc(p.white.name) || '—'}</div>
+        ${wMeta ? `<div class="player-meta">${esc(wMeta)}</div>` : ''}
       </div>
       <div class="player-sig">
         <div class="sig-label">Signature</div>
@@ -1073,7 +1077,7 @@ function renderSlip(slip) {
       <div class="center-top">
         <div class="board-label">Board</div>
         <div class="board-number">${p.bd}</div>
-        <div class="center-section">${slip.round}<br>${secShort}</div>
+        <div class="center-section">${esc(slip.round)}<br>${esc(secShort)}</div>
       </div>
 
       <div class="result-area">
@@ -1104,8 +1108,8 @@ function renderSlip(slip) {
         ? '<div class="slip-bye-msg">— BYE —</div>'
         : `<div class="player-top">
             <div class="player-color-label"><span class="color-box color-box-black"></span> Black</div>
-            <div class="player-name">${p.black.name}</div>
-            ${bMeta ? `<div class="player-meta">${bMeta}</div>` : ''}
+            <div class="player-name">${esc(p.black.name)}</div>
+            ${bMeta ? `<div class="player-meta">${esc(bMeta)}</div>` : ''}
            </div>
            <div class="player-sig">
              <div class="sig-label">Signature</div>
@@ -1159,11 +1163,11 @@ function renderAlphaSheet(sec, roundLabel) {
 
     page.innerHTML = `
       <div class="alpha-header">
-        <div class="alpha-title">${secShort} — Player Lookup${pageLabel}</div>
+        <div class="alpha-title">${esc(secShort)} — Player Lookup${pageLabel}</div>
         <div class="alpha-meta">
-          ${tourneyName}<br>
-          ${roundLabel} · Alphabetical by Last Name
-          ${timeControl ? `<br><strong>Time Control: ${timeControl}</strong>` : ''}
+          ${esc(tourneyName)}<br>
+          ${esc(roundLabel)} · Alphabetical by Last Name
+          ${timeControl ? `<br><strong>Time Control: ${esc(timeControl)}</strong>` : ''}
         </div>
       </div>
     `;
@@ -1181,7 +1185,7 @@ function renderAlphaSheet(sec, roundLabel) {
       const row = document.createElement('div');
       row.className = 'alpha-row';
 
-      const nameTeam = `<span class="alpha-name">${player.name}</span>${player.team ? ` <span class="alpha-team">${player.team}</span>` : ''}`;
+      const nameTeam = `<span class="alpha-name">${esc(player.name)}</span>${player.team ? ` <span class="alpha-team">${esc(player.team)}</span>` : ''}`;
 
       let assignment = '';
       if (player.bd === null) {
